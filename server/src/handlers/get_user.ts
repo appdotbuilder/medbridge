@@ -1,8 +1,28 @@
+import { db } from '../db';
+import { usersTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { type User } from '../schema';
 
-export async function getUser(userId: number): Promise<User | null> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching a user by ID from the database.
-    // Should return null if user doesn't exist.
-    return Promise.resolve(null);
-}
+export const getUser = async (userId: number): Promise<User | null> => {
+  try {
+    const result = await db.select()
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .limit(1)
+      .execute();
+
+    if (result.length === 0) {
+      return null;
+    }
+
+    const user = result[0];
+    return {
+      ...user,
+      latitude: user.latitude ? parseFloat(user.latitude.toString()) : null,
+      longitude: user.longitude ? parseFloat(user.longitude.toString()) : null
+    };
+  } catch (error) {
+    console.error('User retrieval failed:', error);
+    throw error;
+  }
+};
